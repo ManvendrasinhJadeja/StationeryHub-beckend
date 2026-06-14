@@ -31,6 +31,8 @@ connectDb();
 app.use(cors()); // Enables your frontend React app to run fetch/axios requests safely
 app.use(express.json()); // Parses incoming json request bodies
 
+
+
 // --- SYSTEM ENTRY POINT ---
 app.get("/", (req, res) => {
   res.status(200).json({ 
@@ -42,7 +44,20 @@ app.get("/", (req, res) => {
 // --- API ROUTE MOUNTING ---
 // Changed path mount point from tasks to products to match your architecture context
 app.use("/api/v1/products", productRouter);
+// --- API ROUTE MOUNTING ---
+// 1. Double check that this path exactly matches what your frontend is calling!
+app.use("/api/v1/products", productRouter);
 
+// 2. Add a fallback diagnostic route right below it to help you debug live in the browser
+app.use("/api/v1/product", productRouter); // Temporary fallback wrapper for singular calls
+
+// 3. Catch-all route to tell you exactly what path the server received if it still fails
+app.use((req, reqRes) => {
+  reqRes.status(404).json({
+    status: "failed",
+    message: `The endpoint ${req.originalUrl} does not exist on this server instance.`
+  });
+});
 // Start the server instance listener
 app.listen(port, () => {
   console.log(`Om Stationery Backend API running smoothly on port ${port}!`);
